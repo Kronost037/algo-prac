@@ -8,39 +8,59 @@ if(source){
  document.querySelector('#file').onchange=async e=>{const f=e.target.files[0];if(f&&(!source.value||confirm('Replace the current source?'))){source.value=await f.text();source.dispatchEvent(new Event("input"));}};
 }
 const builder=document.querySelector('#builder');
-for (const form of document.forms) form.addEventListener('submit', async e => {
- const button = e.submitter;
+for (const form of document.forms) form.addEventListener('submit', e => {
  if (form.getAttribute('aria-busy') === 'true') { e.preventDefault(); return; }
  form.setAttribute('aria-busy','true');
- if (!button) return;
- const label = button.textContent;
- button.dataset.label = label;
- button.textContent = 'Working…';
- if (button.value !== 'run' || !window.fetch) return;
- e.preventDefault();
- const result = document.querySelector('#trial-output');
- const fields = new URLSearchParams(new FormData(form));
- fields.set('action','run');
- result.textContent = 'Compiling and running…';
- try {
-  const response = await fetch(location.pathname + location.search,{method:'POST',body:fields});
-  if (!response.ok) throw new Error('HTTP ' + response.status);
-  const page = new DOMParser().parseFromString(await response.text(),'text/html');
-  const report = page.querySelector('#trial-output .trial-result');
-  if (!report) throw new Error('Missing run result');
-  result.replaceChildren(document.importNode(report,true));
- } catch (error) {
-  result.textContent = 'Could not run this case. ' + error.message;
- } finally {
-  form.removeAttribute('aria-busy');
-  button.textContent = label;
+ const button=e.submitter;
+ if(button){
+  button.dataset.label=button.textContent;
+  button.textContent='Working…';
  }
 });
-window.addEventListener('pageshow', e => { if (e.persisted) { for (const form of document.forms) form.removeAttribute('aria-busy'); for (const button of document.querySelectorAll('button[data-label]')) button.textContent=button.dataset.label; } });
+window.addEventListener('pageshow', e => {
+ if(e.persisted){
+  for(const form of document.forms)form.removeAttribute('aria-busy');
+  for(const button of document.querySelectorAll('button[data-label]'))button.textContent=button.dataset.label;
+ }
+});
+const workspaceForm=document.querySelector('#workspace-form');
+let runCase=()=>{};
+if(workspaceForm){
+ const runButton=document.querySelector('#run-case');
+ const submitButton=workspaceForm.querySelector('[type=submit]');
+ const result=document.querySelector('#trial-output');
+ runCase=async()=>{
+  if(workspaceForm.getAttribute('aria-busy')==='true')return;
+  workspaceForm.setAttribute('aria-busy','true');
+  const label=runButton.textContent;
+  runButton.textContent='Running…';
+  runButton.disabled=true;
+  if(submitButton)submitButton.disabled=true;
+  result.textContent='Compiling and running your case…';
+  const fields=new URLSearchParams(new FormData(workspaceForm));
+  fields.set('action','run');
+  try{
+   const response=await fetch(location.pathname+location.search,{method:'POST',body:fields});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const responsePage=new DOMParser().parseFromString(await response.text(),'text/html');
+   const report=responsePage.querySelector('#trial-output .trial-result');
+   if(!report)throw new Error('Missing run result');
+   result.replaceChildren(document.importNode(report,true));
+  }catch(error){
+   result.textContent='Could not run this case. '+error.message;
+  }finally{
+   workspaceForm.removeAttribute('aria-busy');
+   runButton.textContent=label;
+   runButton.disabled=false;
+   if(submitButton)submitButton.disabled=false;
+  }
+ };
+ runButton.addEventListener('click',runCase);
+}
 if (source) source.addEventListener('keydown', e => {
  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
   e.preventDefault();
-  source.form.requestSubmit(source.form.querySelector('[value=run]'));
+  runCase();
  }
 });
 const picker = document.querySelector('#load-sample');
