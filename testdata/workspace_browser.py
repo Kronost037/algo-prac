@@ -52,11 +52,13 @@ try:
     assert script("return document.querySelector('#code').value") == "    if (x) {\n        \n    }"
     script("const s=document.querySelector('#load-sample');s.value='0';s.dispatchEvent(new Event('change'));")
     assert script("return document.querySelector('[name=compare]').checked && document.querySelector('[name=stdin]').value.startsWith('7 5')")
-    script("document.querySelector('#code').value='int main(){}';document.querySelector('[value=run]').click();")
+    code = '#include <iostream>\\nint main(){std::cout << "visible-output";}'
+    script("document.querySelector('#code').value=" + json.dumps(code) + ";document.querySelector('[value=run]').click();")
     wait_for(lambda: script("return !document.querySelector('#code').form.hasAttribute('aria-busy')"))
     result = script("return document.querySelector('#trial-output').textContent")
     assert 'Output differs' in result, result
-    assert script("return document.querySelector('#code').value") == "int main(){}"
+    assert 'visible-output' in result, result
+    assert script("return document.querySelector('#code').value") == code
     call("POST", session + "/url", {"url":server+"/editorial"+key})
     assert script("return document.querySelectorAll('#editorial h3').length") == 4
     assert script("return !!document.querySelector('#editorial pre .token.keyword')")
