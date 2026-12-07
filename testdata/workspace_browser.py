@@ -57,6 +57,8 @@ try:
     wait_for(lambda: script("return !document.querySelector('#code').form.hasAttribute('aria-busy')"))
     result = script("return document.querySelector('#trial-output').textContent")
     assert 'Output differs' in result, result
+    assert 'Program output' in result, result
+    assert 'Expected output' in result, result
     assert 'visible-output' in result, result
     assert script("return document.querySelector('#code').value") == code
     call("POST", session + "/url", {"url":server+"/editorial"+key})
