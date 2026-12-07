@@ -23,12 +23,12 @@ for (const form of document.forms) form.addEventListener('submit', async e => {
  fields.set('action','run');
  result.textContent = 'Compiling and running…';
  try {
-  const response = await fetch(form.getAttribute('action') || location.href,{method:'POST',body:fields});
+  const response = await fetch(location.pathname + location.search,{method:'POST',body:fields});
   if (!response.ok) throw new Error('HTTP ' + response.status);
   const page = new DOMParser().parseFromString(await response.text(),'text/html');
-  const report = page.querySelector('#trial-output');
-  if (!report || !report.children.length) throw new Error('Missing run result');
-  result.replaceChildren(...report.childNodes);
+  const report = page.querySelector('#trial-output .trial-result');
+  if (!report) throw new Error('Missing run result');
+  result.replaceChildren(document.importNode(report,true));
  } catch (error) {
   result.textContent = 'Could not run this case. ' + error.message;
  } finally {
