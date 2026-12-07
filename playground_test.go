@@ -13,7 +13,9 @@ func TestCustomRunThroughTask(t *testing.T) {
 	catalog[key] = e
 	defer delete(catalog, key)
 	const echo = "#include <iostream>\nint main(){int n;std::cin>>n;std::cout<<2*n;std::cerr<<\"trace\";}"
+	const tied = "#include <iostream>\nint main(){std::cin.tie(0)->sync_with_stdio(0);int n;if(!(std::cin>>n))return 1;std::cout<<2*n;}"
 	for _, tc := range []struct{ code, expected, status, detail string }{
+		{tied, "42", "Output matches", "<pre>42</pre>"},
 		{echo, "  42\n", "Output matches", "trace"},
 		{echo, "", "Output differs", "<pre>42</pre>"},
 		{"int main(){}", "", "Output matches", "(empty)"},
