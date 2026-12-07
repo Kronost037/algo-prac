@@ -292,3 +292,6 @@ select[name=difficulty] {display:block;margin-top:.35rem;padding:.6rem .8rem;bac
 #editorial {max-width:80ch}
 #editorial h3 {font-size:1.14rem;color:var(--mint);margin:2rem 0 .5rem;border-top:1px solid var(--rule);padding-top:1rem}
 #editorial p {line-height:1.7;margin:.55rem 0 1rem}
+
+.trial-result h4 {margin:.9rem 0 .3rem;font:600 .8rem system-ui;color:var(--muted)}
+.trial-result-output {align-items:start}
