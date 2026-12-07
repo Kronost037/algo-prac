@@ -47,13 +47,14 @@ try:
         call("POST", session + "/element/" + eid + "/value", {"text":"\ue007"})
     key = "?id=Binary_Search/last-occurrence"
     call("POST", session + "/url", {"url":server+"/task"+key})
+    assert script("return document.querySelector('#run-case').type === 'button' && document.querySelector('.official').type === 'submit'")
     script("const b=document.querySelector('#code');b.focus();b.value='    if (x) {}';b.setSelectionRange(12,12);")
     enter("#code")
     assert script("return document.querySelector('#code').value") == "    if (x) {\n        \n    }"
     script("const s=document.querySelector('#load-sample');s.value='0';s.dispatchEvent(new Event('change'));")
     assert script("return document.querySelector('[name=compare]').checked && document.querySelector('[name=stdin]').value.startsWith('7 5')")
     code = '#include <iostream>\nint main(){std::cout << "visible-output";}'
-    script("document.querySelector('#code').value=" + json.dumps(code) + ";document.querySelector('[value=run]').click();")
+    script("document.querySelector('#code').value=" + json.dumps(code) + ";document.querySelector('#run-case').click();")
     wait_for(lambda: script("return !document.querySelector('#code').form.hasAttribute('aria-busy')"))
     result = script("return document.querySelector('#trial-output').textContent")
     assert 'Output differs' in result, result
