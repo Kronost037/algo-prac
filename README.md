@@ -21,6 +21,6 @@ For a new drill, set its section, difficulty, intended algorithm, input bounds, 
 
 ## Practice workspace
 
-Open a task’s **Workspace** to paste C++20 or import a file. Load a public sample or type your own standard input. **Run case** (Ctrl+Enter in the editor) shows stdout, diagnostics and execution time. Enable token comparison to check your expected answer, including empty output. **Submit to judge** runs the official suite and can mark the problem solved for this server session.
+Open a task’s **Workspace** to paste C++20 or import a file. Load a public sample or type your own standard input. **Run case** (Ctrl+Enter in the editor) runs only the custom input and shows stdout, diagnostics and execution time; it cannot submit to the official judge. **Submit to judge** runs the official test suite. Enable token comparison to check your expected answer, including empty output. **Submit to judge** runs the official suite and can mark the problem solved for this server session.
 
 Enter carries forward indentation. After an opening brace it adds four spaces, and between braces it places the closing brace on its own line. These keys also work in the builder’s reference and generator editors. In editorials, use a line beginning with `## ` for a section heading and standalone `~~~` lines around C++.
